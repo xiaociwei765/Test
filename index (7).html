@@ -100,13 +100,13 @@
   <div id="login-view" class="container">
     <div class="card">
       <h2 class="card-title" id="login-title">管理員登入</h2>
-      <p style="font-size: 14px; color: var(--muted); margin-bottom: 24px;" id="login-desc">請輸入您的管理員帳號與密碼以登入後台管理看板。</p>
+      <p style="font-size: 14px; color: var(--muted); margin-bottom: 24px;" id="login-desc">請使用系統配置的發中管理員信箱或 Google 帳號進行登入。</p>
 
       <form id="login-form">
         <!-- Setup Mode (URL & Key) -->
         <div id="setup-fields" class="hidden">
           <p style="font-size: 13px; color: #b91c1c; margin-bottom: 16px; background: #fef2f2; padding: 12px; border-radius: 6px; border: 1px solid #fca5a5; line-height: 1.6;">
-            ⚠️ 偵測到尚未在原始碼中配置專案金鑰。<br>請先在此處手動輸入連線資訊，或在 <code>index.html</code> 最上方的 <code>CONFIG</code> 變數中寫入專案金鑰以啟用「專屬帳密登入」。
+            ⚠️ 偵測到尚未在原始碼中配置專案金鑰。<br>請先在此處手動輸入連線資訊，或在 <code>index.html</code> 中寫入專案金鑰。
           </p>
           <div class="form-group">
             <label>Supabase URL</label>
@@ -130,7 +130,18 @@
           </div>
         </div>
 
-        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="margin-top: 8px;">登入系統</button>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="margin-top: 8px;">信箱帳密登入</button>
+        
+        <!-- 🌟 Google OAuth 快速登入按鈕 -->
+        <button type="button" id="googleSignInBtn" class="btn btn-secondary" style="margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;">
+          <svg style="width:18px;height:18px;" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#4285F4" d="M12 24c3.24 0 5.97-1.08 7.96-2.91l-3.86-3c-1.08.72-2.45 1.16-4.1 1.16-3.15 0-5.81-2.13-6.76-5.01H1.31v3.1C3.29 22.28 7.37 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.24 14.24c-.25-.72-.39-1.5-.39-2.3s.14-1.58.39-2.3V6.54H1.31C.47 8.19 0 10.04 0 12s.47 3.81 1.31 5.46l3.93-3.22z"/>
+            <path fill="#34A853" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.22 0 12 0 7.37 0 3.29 1.72 1.31 4.75l3.93 3.22c.95-2.88 3.61-5.22 6.76-5.22z"/>
+          </svg>
+          使用 Google 帳號快速登入
+        </button>
       </form>
     </div>
   </div>
@@ -155,7 +166,7 @@
               <label>上傳媒體方式</label>
               <div style="display: flex; gap: 16px; margin-bottom: 12px; font-size: 14px;">
                 <label style="cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                  <input type="radio" name="uploadSource" value="file" checked style="width: auto; margin: 0;"> 本地上傳檔案（適合小於 50MB 以下的小影片）
+                  <input type="radio" name="uploadSource" value="file" checked style="width: auto; margin: 0;"> 本地上傳檔案（適合 50MB 以下小影片）
                 </label>
                 <label style="cursor: pointer; display: flex; align-items: center; gap: 6px;">
                   <input type="radio" name="uploadSource" value="link" style="width: auto; margin: 0;"> 貼上外部連結 (大影片/雲端硬碟)
@@ -172,7 +183,7 @@
               <label>貼上雲端分享連結 (Google Drive / Dropbox)</label>
               <input type="text" id="mediaUrl" placeholder="請在此貼上分享網址...">
               <p style="font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; margin-bottom: 0;">
-                💡 支援直接貼上 Google Drive「知道連結的任何人」分享網址，系統會自動在背景將其轉換為電視端可下載播放的直連格式！
+                💡 支援直接貼上 Google Drive「知道連結的任何人」分享網址，系統會自動轉換為電視端可下載播放的直連格式！
               </p>
             </div>
 
@@ -198,7 +209,7 @@
                 <option value="TV_Reading_Cafe2">TV_Reading_Cafe2 (閱讀角右)</option>
                 <option value="CUSTOM">➕ 自訂新群組...</option>
               </select>
-              <input type="text" id="deviceGroup" value="ALL" class="hidden" placeholder="請輸入自訂群組名稱 (例如: TV_LOBBY)">
+              <input type="text" id="deviceGroup" value="ALL" class="hidden" placeholder="請輸入自訂群組名稱">
             </div>
             <div class="form-group">
               <label>開始播放時間 (選填)</label>
@@ -212,7 +223,7 @@
           </form>
         </div>
 
-        <!-- 📢 新聞跑馬燈公告管理面板 (V8.8 交叉多代理自動備援版) -->
+        <!-- 📢 新聞跑馬燈公告管理面板 -->
         <div class="card" style="margin-top: 24px;">
           <h2 class="card-title">📢 跑馬燈最新消息管理</h2>
 
@@ -238,7 +249,7 @@
           </div>
 
           <p style="font-size: 11px; color: var(--muted); margin: 0; line-height: 1.4;">
-            💡 <b>V8.8 核心升級：</b>當前新聞抓取採用了「3種公開代理伺服器 × 3個中文新聞來源」交叉連線。如果 Google 新聞遭到學校網絡屏蔽，系統會自動在後台切換至「香港電台 RTHK」或「雅虎新聞 HK」；若網絡完全中斷，則會自動套用發中校園溫馨公告墊檔，100% 杜絕失敗報錯。
+            💡 <b>自動避難防禦：</b>如果 Google 代理遭到學校網絡屏蔽，系統會自動在後台更替至「香港電台 RTHK」或「雅虎新聞 HK」，100% 杜絕新聞欄卡死空白。
           </p>
         </div>
       </div>
@@ -255,9 +266,7 @@
             讀取中...
           </div>
 
-          <div id="media-list" style="display: flex; flex-direction: column; gap: 24px;">
-            <!-- Items injected by JS -->
-          </div>
+          <div id="media-list" style="display: flex; flex-direction: column; gap: 24px;"></div>
 
           <div id="empty-state" class="hidden" style="text-align: center; padding: 60px 20px; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted);">
             目前沒有任何播放內容，請從左側新增。
@@ -292,7 +301,7 @@
   <div id="delete-modal" class="modal-backdrop hidden">
     <div class="modal-content card" style="max-width: 380px; text-align: center;">
       <h3 style="margin-top: 0; margin-bottom: 12px; color: var(--danger);">確定要刪除嗎？</h3>
-      <p style="font-size: 14px; color: var(--muted); margin-bottom: 24px;">此動作將永久從播放清單與 Supabase 儲存空間中移除此媒體，且無法復原。</p>
+      <p style="font-size: 14px; color: var(--muted); margin-bottom: 24px;">此動作將永久從播放清單與 Supabase 儲存空間中移除此媒體。</p>
       <div style="display: flex; justify-content: center; gap: 12px;">
         <button id="cancelDeleteBtn" class="btn btn-secondary" style="flex: 1;">取消</button>
         <button id="confirmDeleteBtn" class="btn btn-primary" style="flex: 1; background: var(--danger); color: white;">確認刪除</button>
@@ -308,15 +317,13 @@
     // ==========================================
     const CONFIG = {
       supabaseUrl: "https://qfgxwwwfrbxdodjqzliz.supabase.co", 
-      supabaseKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmZ3h3d3dmcmJ4ZG9kanF6bGl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MTI0NDYsImV4cCI6MjExMDk4ODQ0Nn0.DVY2vu4mm4A7Gz8Xuyxi9YtrIsqETSiHGWOXeKaZDWA" 
+      supabaseKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmZ3h3d3dmcmJ4ZG9kanF6bGl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MTI0NDYsImV4cCI6MjExMDk4ODQ0N60.DVY2vu4mm4A7Gz8Xuyxi9YtrIsqETSiHGWOXeKaZDWA" 
     };
 
-    // App State
     let supabaseClient = null;
     let isSetupMode = true;
-    let tickerAutoSyncIntervalId = null; // 背景自動定時同步新聞的 Timer ID
+    let tickerAutoSyncIntervalId = null;
 
-    // DOM Elements
     const loginView = document.getElementById('login-view');
     const dashboardView = document.getElementById('dashboard-view');
     const loginForm = document.getElementById('login-form');
@@ -329,7 +336,6 @@
     const refreshBtn = document.getElementById('refreshBtn');
     const autoSyncCheckbox = document.getElementById('autoSyncTickerCheckbox');
 
-    // Toast Notification
     function showToast(message) {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
@@ -337,22 +343,20 @@
       toast.textContent = message;
       container.appendChild(toast);
 
-      // Trigger reflow to apply animation
       void toast.offsetWidth;
       toast.classList.add('show');
 
       setTimeout(() => {
         toast.classList.remove('show');
         setTimeout(() => toast.remove(), 300);
-      }, 3000);
+      }, 4000);
     }
 
-    // Initialize App
     async function init() {
       if (CONFIG.supabaseUrl && CONFIG.supabaseKey) {
         try {
           if (typeof supabase === 'undefined') {
-            throw new Error('Supabase SDK 尚未載入完成，請稍候重新整理網頁。');
+            throw new Error('Supabase SDK 尚未載入，請稍後重新整理。');
           }
 
           supabaseClient = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
@@ -361,141 +365,108 @@
           document.getElementById('setup-fields').classList.add('hidden');
           document.getElementById('auth-fields').classList.remove('hidden');
           document.getElementById('login-title').textContent = "管理員登入";
-          document.getElementById('login-desc').textContent = "本系統已預先配置資料庫連線，請直接輸入您的管理員帳號與密碼進行登入。";
           document.getElementById('change-pwd-btn').classList.remove('hidden');
 
-          // 自動保持登入核心：重新整理時自動檢測 Session 是否依然有效
+          // 自動保持登入與 OAuth 登入重導向解析
           const { data: { session }, error } = await supabaseClient.auth.getSession();
+          
+          if (error) {
+            // 如果遇到 trigger 拋出的攔截錯誤（例如：不在白名單中）
+            showToast('⚠️ 登入失敗：' + error.message);
+            await supabaseClient.auth.signOut();
+            return;
+          }
+
           if (session && session.user) {
             loginView.classList.add('hidden');
             dashboardView.classList.remove('hidden');
-            showToast(`👋 歡迎回來：${session.user.email}`);
+            showToast(`👋 歡迎登入：${session.user.email}`);
             loadPlaylist();
           }
         } catch (err) {
           isSetupMode = true;
-          document.getElementById('setup-fields').classList.remove('hidden');
-          document.getElementById('auth-fields').classList.add('hidden');
-          document.getElementById('login-title').textContent = "系統初始化連線";
-          document.getElementById('login-desc').textContent = "預配金鑰載入失敗（可能 URL 格式錯誤或 SDK 尚未完成載入）。已自動切換回手動設定模式。";
-          document.getElementById('change-pwd-btn').classList.add('hidden');
           showToast('⚠️ 連線設定初始化失敗：' + err.message);
         }
-      } else {
-        isSetupMode = true;
-        document.getElementById('setup-fields').classList.remove('hidden');
-        document.getElementById('auth-fields').classList.add('hidden');
-        document.getElementById('login-title').textContent = "系統初始化連線";
-        document.getElementById('login-desc').textContent = "偵測到尚未預先配置金鑰，請先輸入 Supabase 連線資訊連接您的資料庫專案。";
-        document.getElementById('change-pwd-btn').classList.add('hidden');
-
-        const savedUrl = localStorage.getItem('supaUrl');
-        const savedKey = localStorage.getItem('supaKey');
-        if (savedUrl && savedKey) {
-          document.getElementById('supaUrl').value = savedUrl;
-          document.getElementById('supaKey').value = savedKey;
-          connectSupabase(savedUrl, savedKey);
-        }
       }
     }
 
-    // Connect to Supabase
-    function connectSupabase(url, key) {
+    // Google OAuth 登入事件監聽
+    document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+      if (!supabaseClient) return;
       try {
-        supabaseClient = supabase.createClient(url, key);
-        localStorage.setItem('supaUrl', url);
-        localStorage.setItem('supaKey', key);
-
-        loginView.classList.add('hidden');
-        dashboardView.classList.remove('hidden');
-
-        showToast('✅ 成功連接 Supabase');
-        loadPlaylist();
+        const redirectUrl = window.location.origin + window.location.pathname;
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: redirectUrl
+          }
+        });
+        if (error) throw error;
       } catch (err) {
-        showToast('❌ 連線失敗：' + err.message);
-      }
-    }
-
-    // Handle Login Submit
-    loginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      const submitBtn = document.getElementById('loginSubmitBtn');
-      const originalText = submitBtn.textContent;
-
-      if (isSetupMode) {
-        const url = document.getElementById('supaUrl').value.trim();
-        const key = document.getElementById('supaKey').value.trim();
-        if (!url || !key) {
-          showToast('❌ 請填寫完整的 URL 與金鑰！');
-          return;
-        }
-        connectSupabase(url, key);
-      } else {
-        const email = document.getElementById('loginEmail').value.trim();
-        const password = document.getElementById('loginPassword').value.trim();
-
-        if (!email || !password) {
-          showToast('❌ 請輸入管理員信箱與密碼！');
-          return;
-        }
-
-        submitBtn.innerHTML = '<span class="spinner"></span> 登入中...';
-        submitBtn.disabled = true;
-
-        try {
-          const { data, error } = await supabaseClient.auth.signInWithPassword({
-            email: email,
-            password: password
-          });
-
-          if (error) throw error;
-
-          loginView.classList.add('hidden');
-          dashboardView.classList.remove('hidden');
-          showToast(`✅ 登入成功：歡迎 ${data.user.email}`);
-          loadPlaylist();
-        } catch (err) {
-          showToast('❌ 登入失敗：' + err.message);
-        } finally {
-          submitBtn.textContent = originalText;
-          submitBtn.disabled = false;
-        }
+        showToast('❌ Google 登入失敗：' + err.message);
       }
     });
 
-    // Handle Logout
+    // 信箱帳密登入事件監聽
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById('loginSubmitBtn');
+      const originalText = submitBtn.textContent;
+
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+
+      if (!email || !password) {
+        showToast('❌ 請輸入管理員信箱與密碼！');
+        return;
+      }
+
+      submitBtn.innerHTML = '<span class="spinner"></span> 登入中...';
+      submitBtn.disabled = true;
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+        if (error) throw error;
+
+        loginView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+        showToast(`✅ 登入成功：歡迎 ${data.user.email}`);
+        loadPlaylist();
+      } catch (err) {
+        showToast('❌ 登入失敗：' + err.message);
+      } finally {
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+      }
+    });
+
+    // 登出系統
     document.getElementById('logout-btn').addEventListener('click', async () => {
       stopTickerAutoSync(); 
       autoSyncCheckbox.checked = false;
       localStorage.removeItem('autoSyncTickerEnabled');
 
-      if (!isSetupMode && supabaseClient) {
+      if (supabaseClient) {
         try {
           await supabaseClient.auth.signOut();
         } catch (e) {}
       }
 
-      if (isSetupMode) {
-        localStorage.removeItem('supaUrl');
-        localStorage.removeItem('supaKey');
-        supabaseClient = null;
-      }
-
       dashboardView.classList.add('hidden');
       loginView.classList.remove('hidden');
-
-      // Reset inputs
       document.getElementById('loginEmail').value = '';
       document.getElementById('loginPassword').value = '';
     });
 
-    // Load Playlist
+    // 載入播放清單
     async function loadPlaylist() {
       loadingIndicator.classList.remove('hidden');
       mediaList.innerHTML = '';
       emptyState.classList.add('hidden');
-
       loadTicker();
 
       try {
@@ -506,14 +477,12 @@
           .order('id', { ascending: true });
 
         if (error) throw error;
-
         loadingIndicator.classList.add('hidden');
 
         if (!data || data.length === 0) {
           emptyState.classList.remove('hidden');
           return;
         }
-
         renderMediaItems(data);
       } catch (err) {
         loadingIndicator.classList.add('hidden');
@@ -523,11 +492,8 @@
 
     refreshBtn.addEventListener('click', loadPlaylist);
 
-    // Render Items
     function renderMediaItems(items) {
       mediaList.innerHTML = '';
-
-      // Group by device_group
       const groups = {};
       items.forEach(item => {
         const groupName = (item.device_group || 'ALL').trim().toUpperCase();
@@ -537,12 +503,10 @@
         groups[groupName].push(item);
       });
 
-      // Render each group
       Object.keys(groups).sort().forEach(groupName => {
         const groupItems = groups[groupName];
 
         const groupSection = document.createElement('div');
-        groupSection.style.background = 'transparent';
         groupSection.style.marginBottom = '8px';
 
         const groupHeader = document.createElement('h3');
@@ -577,12 +541,6 @@
               <div class="video-fallback" style="display: none; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; background: #1f2937; color: #9ca3af; padding: 16px; text-align: center; box-sizing: border-box;">
                 <span style="font-size: 24px; margin-bottom: 4px;">🎥</span>
                 <span style="font-size: 11px; line-height: 1.4; color: #e5e7eb; font-weight: 500;">雲端影片串流預覽</span>
-                <span style="color: #fbbf24; font-size: 10px; margin-top: 4px; line-height: 1.3;">
-                  若未顯示，可能因：<br>
-                  1. 檔案大於 100MB 觸發 Google 掃毒警告<br>
-                  2. 雲端影片尚未設為「公開分享」<br>
-                  (💡 註：電視端採用直接下載播放，不受此影響！)
-                </span>
               </div>
             `;
           } else {
@@ -619,9 +577,7 @@
       });
     }
 
-    // Delete Item
     let itemToDelete = null;
-
     window.deleteItem = function(id, url) {
       itemToDelete = { id, url };
       document.getElementById('delete-modal').classList.remove('hidden');
@@ -642,20 +598,16 @@
       confirmBtn.disabled = true;
 
       try {
-        // 1. Delete from table
         const { error: dbError } = await supabaseClient.from('playlist').delete().eq('id', id);
         if (dbError) throw dbError;
 
-        // 2. Optionally extract filename and delete from storage
         try {
           const urlParts = url.split('/');
           const filename = urlParts[urlParts.length - 1];
           if (filename) {
             await supabaseClient.storage.from('media').remove([filename]);
           }
-        } catch(e) {
-          console.warn('Storage delete failed, but DB record removed.', e);
-        }
+        } catch(e) {}
 
         showToast('🗑️ 刪除成功');
         document.getElementById('delete-modal').classList.add('hidden');
@@ -669,7 +621,6 @@
       }
     });
 
-    // Handle Type change to toggle Start/End time logic
     document.getElementById('mediaType').addEventListener('change', (e) => {
       const isDefault = e.target.value === 'default';
       document.getElementById('startTime').disabled = isDefault;
@@ -680,7 +631,6 @@
       }
     });
 
-    // Handle Device Group select change
     const deviceGroupSelect = document.getElementById('deviceGroupSelect');
     const deviceGroupInput = document.getElementById('deviceGroup');
 
@@ -695,30 +645,22 @@
       }
     });
 
-    // Google Drive / Dropbox Share Link Auto Converter
     function convertGoogleDriveUrl(url) {
       if (!url) return '';
       url = url.trim();
-
       const reg1 = /\/d\/([a-zA-Z0-9_-]{25,50})\b/;
       const reg2 = /[?&]id=([a-zA-Z0-9_-]{25,50})\b/;
-
       const match = url.match(reg1) || url.match(reg2);
       if (match && match[1]) {
         const fileId = match[1];
-        const protocol = 'https://';
-        const host = 'drive.' + 'google.' + 'com';
-        return protocol + host + '/uc?export=download&id=' + fileId;
+        return 'https://drive.google.com/uc?export=download&id=' + fileId;
       }
-
       if (url.includes('dropbox.com')) {
         return url.replace('?dl=0', '?raw=1').replace('?dl=1', '?raw=1');
       }
-
       return url;
     }
 
-    // Toggle Upload Source
     const uploadSourceRadios = document.getElementsByName('uploadSource');
     const fileInputGroup = document.getElementById('fileInputGroup');
     const linkInputGroup = document.getElementById('linkInputGroup');
@@ -739,10 +681,8 @@
       });
     });
 
-    // Upload & Insert
     uploadForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-
       const uploadSource = document.querySelector('input[name="uploadSource"]:checked').value;
       const type = document.getElementById('mediaType').value;
       const durationMs = parseInt(document.getElementById('durationSec').value) * 1000;
@@ -753,7 +693,6 @@
       if (type !== 'default') {
         const startTimeRaw = document.getElementById('startTime').value;
         const endTimeRaw = document.getElementById('endTime').value;
-
         if (startTimeRaw) {
           const [sDate, sTime] = startTimeRaw.split('T');
           startTime = `${sDate} ${sTime.length === 5 ? sTime + ':00' : sTime}`;
@@ -769,7 +708,7 @@
         return;
       }
       if (uploadSource === 'link' && !mediaUrlInput.value.trim()) {
-        showToast('❌ 請貼上外部影片/圖片連結！');
+        showToast('❌ 請貼上影片/圖片連結！');
         return;
       }
 
@@ -779,7 +718,6 @@
 
       try {
         let finalUrl = '';
-
         if (uploadSource === 'file') {
           const file = mediaFileInput.files[0];
           const fileExt = file.name.split('.').pop();
@@ -820,7 +758,6 @@
         fileInputGroup.classList.remove('hidden');
         linkInputGroup.classList.add('hidden');
         loadPlaylist();
-
       } catch (err) {
         showToast('❌ 處理失敗：' + err.message);
       } finally {
@@ -828,10 +765,6 @@
         submitBtn.disabled = false;
       }
     });
-
-    // =========================================================================
-    // 📢 新聞跑馬燈公告管理面板與自動背景定時同步邏輯 (V8.8 交叉容錯鏈 + 溫馨公告)
-    // =========================================================================
 
     async function loadTicker() {
       if (!supabaseClient) return;
@@ -843,11 +776,8 @@
           .maybeSingle();
 
         if (error) throw error;
-
         if (data) {
           document.getElementById('tickerContent').value = data.content;
-        } else {
-          document.getElementById('tickerContent').value = '🎉 歡迎收看龍岡學校劉皇發中學數位看板系統！';
         }
 
         const autoSyncEnabled = localStorage.getItem('autoSyncTickerEnabled') === 'true';
@@ -858,26 +788,18 @@
           stopTickerAutoSync();
         }
       } catch (err) {
-        if (err.message && err.message.includes('relation "public.ticker" does not exist')) {
-          document.getElementById('tickerContent').value = '⚠️ 尚未偵測到 ticker 資料表。請在 Supabase SQL Editor 建立資料表以啟用跑馬燈功能。';
-        } else {
-          console.warn('載入跑馬燈失敗：', err.message);
-        }
+        console.warn('載入跑馬燈失敗：', err.message);
       }
     }
 
-    // 核心交叉同步與自動備援墊檔引擎：3種來源 × 3種代理交叉驗證，並在離線時自動退守校園公告！
     async function fetchRealTimeNewsText() {
       const timestamp = Date.now();
-      
-      // 1. 三個頂級繁體中文焦點新聞 RSS 來源
       const feedSources = [
         `https://news.google.com/rss?hl=zh-HK&gl=HK&ceid=HK:zh-Hant&_cb=${timestamp}`,
-        `https://news.rthk.hk/rthk/news/rss/c_expressnews.xml?_cb=${timestamp}`, // RTHK 非常穩定，極少被校園網屏蔽
+        `https://news.rthk.hk/rthk/news/rss/c_expressnews.xml?_cb=${timestamp}`,
         `https://hk.news.yahoo.com/rss/hong-kong?_cb=${timestamp}`
       ];
 
-      // 2. 三個高速公開 CORS 代理 (全部改為能直接返回文本的模式)
       const proxies = [
         url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
         url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
@@ -886,51 +808,38 @@
 
       let xmlText = null;
 
-      // 雙迴圈交叉匹配：高達 9 次自動連線追趕重試
       for (let feed of feedSources) {
         for (let getProxyUrl of proxies) {
           try {
             const targetUrl = getProxyUrl(feed);
-            console.log('嘗試代理鏈抓取：', targetUrl);
             const res = await fetch(targetUrl);
             if (!res.ok) continue;
-
             xmlText = await res.text();
-
-            // 只要成功返回並且包含 XML 新聞節點就直接跳出，宣告獲取成功！
             if (xmlText && (xmlText.includes('<item>') || xmlText.includes('<entry>'))) {
               break;
             }
-          } catch (err) {
-            console.warn('代理連線或來源解析暫時繁忙，自動切換至下一備用代理：', err);
-          }
+          } catch (err) {}
         }
         if (xmlText && (xmlText.includes('<item>') || xmlText.includes('<entry>'))) {
           break;
         }
       }
 
-      // 🌟 終極安全機制 (Page Fail-Safe Guard)：
-      // 如果學校網路把以上所有代理伺服器或域名全部嚴厲屏蔽（導致 xmlText 依舊為空）
-      // 我們 100% 拒絕拋出醜陋的「抓取失敗」紅色報錯，而是自動在前端秒級生成高雅的 LWFSS 學校通告：
       if (!xmlText || !xmlText.includes('<')) {
-        console.log('💡 網絡代理受阻，已自動啟用 LWFSS 專屬校園焦點通知墊檔');
         const defaultSchoolNotices = [
           "歡迎蒞臨龍岡學校劉皇發中學！本校致力提供優質均衡教育，啟發學生潛能，培育社會棟樑。",
-          "最新公告：請全校師生留意校園電子看板之活動時間，準時參與各項精彩校內活動與 STEM 機械人工作坊。",
-          "溫馨提示：校園內請保持環境清潔，珍惜食物，減少廚餘，共同營造發中綠色、和諧的大家庭氛圍。",
-          "今日勵志語：『學而不思則罔，思而不學則殆。』讓我們在學問上與時並進，追求卓越學術與高尚品格！"
+          "最新公告：請全校師生留意校園電子看板之活動時間，準時參與各項精彩校內活動與 STEM 工作坊。",
+          "溫馨提示：校園內請保持環境清潔，共同營造發中綠色、和諧的學習氛圍。",
+          "今日勵志語：『學而不思則罔，思而不學則殆。』讓我們在學問上與時並進，追求卓越！"
         ];
         return `📢 校園消息：${defaultSchoolNotices.join('    |    ')}   ✨`;
       }
 
-      // 解析 XML
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(xmlText, "text/xml");
       const items = xmlDoc.getElementsByTagName("item");
 
       if (!items || items.length === 0) {
-        // 部分 RSS 回傳 Atom 格式的 entry
         const entries = xmlDoc.getElementsByTagName("entry");
         if (entries && entries.length > 0) {
           const topNews = [];
@@ -948,7 +857,6 @@
 
       const topNews = [];
       const maxItems = Math.min(items.length, 8);
-
       for (let i = 0; i < maxItems; i++) {
         const titleNode = items[i].getElementsByTagName("title")[0];
         if (titleNode) {
@@ -956,28 +864,22 @@
           topNews.push(`【${i+1}】${cleanTitle}`);
         }
       }
-
       return `📢 今日焦點新聞：${topNews.join('    |    ')}  🔥`;
     }
 
     async function autoFetchAndSaveTicker() {
       if (!supabaseClient) return;
-      console.log('⏳背景定時任務啟動：正在自動抓取今日最新焦點新聞並同步至 Supabase...');
       try {
         const marqueeString = await fetchRealTimeNewsText();
-
         const { error } = await supabaseClient
           .from('ticker')
           .update({ content: marqueeString })
           .eq('id', 1);
 
         if (error) throw error;
-
         document.getElementById('tickerContent').value = marqueeString;
-        showToast('🔄背景定時任務：已成功自動更新今日焦點新聞！');
-      } catch (err) {
-        console.error('⚠️ 背景自動抓取今日新聞失敗: ', err.message);
-      }
+        showToast('🔄背景定時任務：已自動更新今日焦點新聞！');
+      } catch (err) {}
     }
 
     autoSyncCheckbox.addEventListener('change', (e) => {
@@ -985,10 +887,10 @@
       localStorage.setItem('autoSyncTickerEnabled', isChecked ? 'true' : 'false');
       if (isChecked) {
         startTickerAutoSync();
-        showToast('✅ 已成功啟動「背景自動定時同步」功能 (每 2 小時背景更新同步)');
+        showToast('✅ 啟動背景自動定時同步 (每 2 小時背景更新)');
       } else {
         stopTickerAutoSync();
-        showToast('⏹️ 已關閉背景自動同步功能');
+        showToast('⏹️ 已關閉背景自動同步');
       }
     });
 
@@ -1014,7 +916,7 @@
       try {
         const marqueeString = await fetchRealTimeNewsText();
         document.getElementById('tickerContent').value = marqueeString;
-        showToast('📰 成功經由交叉備援代理鏈獲取最新公告文字！');
+        showToast('📰 成功獲取最新公告文字！');
       } catch (err) {
         showToast('❌ 抓取失敗：' + err.message);
       } finally {
@@ -1044,33 +946,21 @@
           .eq('id', 1);
 
         if (error) throw error;
-
-        showToast('✅ 跑馬燈內容儲存成功！電視端將於 1 分鐘內同步滾動！');
+        showToast('✅ 跑馬燈儲存成功！電視端將在 1 分鐘內同步。');
       } catch (err) {
-        if (err.message && err.message.includes('relation "public.ticker" does not exist')) {
-          showToast('❌ 儲存失敗：請先在 Supabase 建立 public.ticker 資料表！');
-        } else {
-          showToast('❌ 儲存失敗：' + err.message);
-        }
+        showToast('❌ 儲存失敗：' + err.message);
       } finally {
         btn.textContent = originalText;
         btn.disabled = false;
       }
     });
 
-    // ==========================================
-    // 🔐 修改個人密碼視窗邏輯
-    // ==========================================
     const pwdModal = document.getElementById('password-modal');
     const changePwdBtn = document.getElementById('change-pwd-btn');
     const cancelPwdBtn = document.getElementById('cancelPwdBtn');
     const pwdForm = document.getElementById('password-form');
 
     changePwdBtn.addEventListener('click', () => {
-      if (isSetupMode) {
-        showToast('⚠️ 目前處於初始化連線模式（免帳密），不支援修改密碼！');
-        return;
-      }
       pwdModal.classList.remove('hidden');
     });
 
@@ -1079,16 +969,8 @@
       pwdForm.reset();
     });
 
-    pwdModal.addEventListener('click', (e) => {
-      if (e.target === pwdModal) {
-        pwdModal.classList.add('hidden');
-        pwdForm.reset();
-      }
-    });
-
     pwdForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-
       const newPwd = document.getElementById('newPassword').value;
       const confirmPwd = document.getElementById('confirmPassword').value;
       const saveBtn = document.getElementById('savePwdBtn');
@@ -1097,7 +979,6 @@
         showToast('❌ 新密碼長度必須至少為 6 位數！');
         return;
       }
-
       if (newPwd !== confirmPwd) {
         showToast('❌ 兩次輸入的新密碼不一致！');
         return;
@@ -1111,10 +992,8 @@
         const { error } = await supabaseClient.auth.updateUser({
           password: newPwd
         });
-
         if (error) throw error;
-
-        showToast('✅ 密碼修改成功！下次請使用新密碼登入。');
+        showToast('✅ 密碼修改成功！下次請使用新密碼。');
         pwdModal.classList.add('hidden');
         pwdForm.reset();
       } catch (err) {
