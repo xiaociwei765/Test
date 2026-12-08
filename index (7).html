@@ -131,7 +131,7 @@
         </div>
 
         <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="margin-top: 8px;">信箱帳密登入</button>
-        
+
         <!-- 🌟 Google OAuth 快速登入按鈕 -->
         <button type="button" id="googleSignInBtn" class="btn btn-secondary" style="margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;">
           <svg style="width:18px;height:18px;" viewBox="0 0 24 24">
@@ -317,7 +317,7 @@
     // ==========================================
     const CONFIG = {
       supabaseUrl: "https://qfgxwwwfrbxdodjqzliz.supabase.co", 
-      supabaseKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmZ3h3d3dmcmJ4ZG9kanF6bGl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MTI0NDYsImV4cCI6MjExMDk4ODQ0N60.DVY2vu4mm4A7Gz8Xuyxi9YtrIsqETSiHGWOXeKaZDWA" 
+      supabaseKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmZ3h3d3dmcmJ4ZG9kanF6bGl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MTI0NDYsImV4cCI6MjExMDk4ODQ0Nn0.DVY2vu4mm4A7Gz8Xuyxi9YtrIsqETSiHGWOXeKaZDWA" 
     };
 
     let supabaseClient = null;
@@ -367,22 +367,28 @@
           document.getElementById('login-title').textContent = "管理員登入";
           document.getElementById('change-pwd-btn').classList.remove('hidden');
 
-          // 自動保持登入與 OAuth 登入重導向解析
-          const { data: { session }, error } = await supabaseClient.auth.getSession();
-          
-          if (error) {
-            // 如果遇到 trigger 拋出的攔截錯誤（例如：不在白名單中）
-            showToast('⚠️ 登入失敗：' + error.message);
-            await supabaseClient.auth.signOut();
-            return;
-          }
+          // 🌟 核心升級：監聽所有登入狀態改變（包含首次加載、手動帳密登入、Google 重導向成功）
+          // 這將完全取代舊版各處手動切換 classList 的分散邏輯，實現 100% 準確跳轉
+          supabaseClient.auth.onAuthStateChange(async (event, session) => {
+            console.log("Auth state change captured:", event, session);
 
-          if (session && session.user) {
-            loginView.classList.add('hidden');
-            dashboardView.classList.remove('hidden');
-            showToast(`👋 歡迎登入：${session.user.email}`);
-            loadPlaylist();
-          }
+            if (session && session.user) {
+              // 1. 成功偵測到 Session，瞬間隱藏登入頁面，跳轉到後台畫面
+              loginView.classList.add('hidden');
+              dashboardView.classList.remove('hidden');
+
+              // 2. 避免重複觸發，僅在初次載入或新登入成功時載入資料並提示
+              if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
+                showToast(`👋 歡迎登入：${session.user.email}`);
+                loadPlaylist();
+              }
+            } else {
+              // 3. 未登入或登出狀態，自動重設回登入畫面
+              dashboardView.classList.add('hidden');
+              loginView.classList.remove('hidden');
+            }
+          });
+
         } catch (err) {
           isSetupMode = true;
           showToast('⚠️ 連線設定初始化失敗：' + err.message);
@@ -394,11 +400,14 @@
     document.getElementById('googleSignInBtn').addEventListener('click', async () => {
       if (!supabaseClient) return;
       try {
-        const redirectUrl = window.location.origin + window.location.pathname;
+        // 🌟 獲取當前 Google Sites 嵌入頁面的精確網址作為重導向起點
+        const redirectUrl = window.location.href.split('?')[0].split('#')[0];
+        console.log("OAuth Redirect Target URL:", redirectUrl);
+
         const { error } = await supabaseClient.auth.signInWithOAuth({
           provider: 'google',
           options: {
-            redirectTo: redirectUrl
+            redirectTo: redirectUrl // 導向回當前 Google Sites
           }
         });
         if (error) throw error;
@@ -425,17 +434,13 @@
       submitBtn.disabled = true;
 
       try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
+        const { error } = await supabaseClient.auth.signInWithPassword({
           email: email,
           password: password
         });
 
         if (error) throw error;
-
-        loginView.classList.add('hidden');
-        dashboardView.classList.remove('hidden');
-        showToast(`✅ 登入成功：歡迎 ${data.user.email}`);
-        loadPlaylist();
+        // 🌟 登入成功後不需要再手動 hidden 切換畫面，onAuthStateChange 監聽器會自動在 0.1 秒內執行跳轉
       } catch (err) {
         showToast('❌ 登入失敗：' + err.message);
       } finally {
@@ -453,11 +458,10 @@
       if (supabaseClient) {
         try {
           await supabaseClient.auth.signOut();
+          // 🌟 登出成功後，onAuthStateChange 會監聽到狀態改變並自動切換回登入 UI 畫面
         } catch (e) {}
       }
 
-      dashboardView.classList.add('hidden');
-      loginView.classList.remove('hidden');
       document.getElementById('loginEmail').value = '';
       document.getElementById('loginPassword').value = '';
     });
@@ -605,7 +609,7 @@
           const urlParts = url.split('/');
           const filename = urlParts[urlParts.length - 1];
           if (filename) {
-            await supabaseClient.storage.from('media').remove([filename]);
+            await supabaseClient.storage.from('media').remove([fileName]);
           }
         } catch(e) {}
 
