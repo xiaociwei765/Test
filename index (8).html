@@ -367,23 +367,48 @@
           document.getElementById('login-title').textContent = "管理員登入";
           document.getElementById('change-pwd-btn').classList.remove('hidden');
 
-          // 🌟 核心升級：監聽所有登入狀態改變（包含首次加載、手動帳密登入、Google 重導向成功）
-          // 這將完全取代舊版各處手動切換 classList 的分散邏輯，實現 100% 準確跳轉
+          // 🌟 核心安全機制更新：全域狀態自動跳轉監聽 + 前端安全哨兵 (Frontend Gatekeeper)
           supabaseClient.auth.onAuthStateChange(async (event, session) => {
             console.log("Auth state change captured:", event, session);
 
             if (session && session.user) {
-              // 1. 成功偵測到 Session，瞬間隱藏登入頁面，跳轉到後台畫面
-              loginView.classList.add('hidden');
-              dashboardView.classList.remove('hidden');
+              const userEmail = session.user.email;
 
-              // 2. 避免重複觸發，僅在初次載入或新登入成功時載入資料並提示
-              if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
-                showToast(`👋 歡迎登入：${session.user.email}`);
-                loadPlaylist();
+              // 🛡️ 前端哨兵第二重防禦門禁：主動與 allowed_users 表格進行校驗
+              try {
+                const { data: allowedData, error: allowedError } = await supabaseClient
+                  .from('allowed_users')
+                  .select('status')
+                  .eq('email', userEmail)
+                  .maybeSingle();
+
+                if (allowedError) throw allowedError;
+
+                // 若白名單中查無此信箱，或該信箱 status 不為 active
+                if (!allowedData || allowedData.status !== 'active') {
+                  showToast(`❌ 安全攔截：您的電子信箱 (${userEmail}) 未在龍岡學校白名單內或已被停用！`);
+                  
+                  // 瞬間強制登出，抹除一切未授權 Session
+                  await supabaseClient.auth.signOut();
+                  return;
+                }
+
+                // 驗證無誤，允許跳轉至後台管理介面
+                loginView.classList.add('hidden');
+                dashboardView.classList.remove('hidden');
+
+                // 避免重複提示，僅在初次登入時加載
+                if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
+                  showToast(`👋 歡迎登入：${userEmail}`);
+                  loadPlaylist();
+                }
+
+              } catch (err) {
+                showToast('❌ 安全檢索出錯：' + err.message);
+                await supabaseClient.auth.signOut();
               }
             } else {
-              // 3. 未登入或登出狀態，自動重設回登入畫面
+              // 未登入或登出狀態，維持登入畫面
               dashboardView.classList.add('hidden');
               loginView.classList.remove('hidden');
             }
@@ -400,14 +425,13 @@
     document.getElementById('googleSignInBtn').addEventListener('click', async () => {
       if (!supabaseClient) return;
       try {
-        // 🌟 獲取當前 Google Sites 嵌入頁面的精確網址作為重導向起點
         const redirectUrl = window.location.href.split('?')[0].split('#')[0];
         console.log("OAuth Redirect Target URL:", redirectUrl);
 
         const { error } = await supabaseClient.auth.signInWithOAuth({
           provider: 'google',
           options: {
-            redirectTo: redirectUrl // 導向回當前 Google Sites
+            redirectTo: redirectUrl 
           }
         });
         if (error) throw error;
@@ -440,7 +464,6 @@
         });
 
         if (error) throw error;
-        // 🌟 登入成功後不需要再手動 hidden 切換畫面，onAuthStateChange 監聽器會自動在 0.1 秒內執行跳轉
       } catch (err) {
         showToast('❌ 登入失敗：' + err.message);
       } finally {
@@ -458,7 +481,6 @@
       if (supabaseClient) {
         try {
           await supabaseClient.auth.signOut();
-          // 🌟 登出成功後，onAuthStateChange 會監聽到狀態改變並自動切換回登入 UI 畫面
         } catch (e) {}
       }
 
@@ -734,7 +756,7 @@
           if (uploadError) throw uploadError;
 
           const { data: urlData } = supabaseClient.storage
-            .from('media')
+            .from('media)
             .getPublicUrl(fileName);
 
           finalUrl = urlData.publicUrl;
