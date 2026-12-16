@@ -100,7 +100,7 @@
   <div id="login-view" class="container">
     <div class="card">
       <h2 class="card-title" id="login-title">管理員登入</h2>
-      <p style="font-size: 14px; color: var(--muted); margin-bottom: 24px;" id="login-desc">請使用系統配置的發中管理員信箱或 Google 帳號進行登入。</p>
+      <p style="font-size: 14px; color: var(--muted); margin-bottom: 24px;" id="login-desc">請點擊下方按鈕以您的 Google 帳號進行登入與授權檢索。</p>
 
       <form id="login-form">
         <!-- Setup Mode (URL & Key) -->
@@ -223,7 +223,7 @@
           </form>
         </div>
 
-        <!-- 📢 新聞跑馬燈公告管理面板 -->
+        <!-- 📢 新聞跑麻燈公告管理面板 -->
         <div class="card" style="margin-top: 24px;">
           <h2 class="card-title">📢 跑馬燈最新消息管理</h2>
 
@@ -313,7 +313,7 @@
 
   <script>
     // ==========================================
-    // 🔑 系統金鑰預置
+    // 🔑 系統金鑰預置 (自動對齊 Supabase)
     // ==========================================
     const CONFIG = {
       supabaseUrl: "https://qfgxwwwfrbxdodjqzliz.supabase.co", 
@@ -367,14 +367,14 @@
           document.getElementById('login-title').textContent = "管理員登入";
           document.getElementById('change-pwd-btn').classList.remove('hidden');
 
-          // 🌟 核心安全機制更新：全域狀態自動跳轉監聽 + 前端安全哨兵 (Frontend Gatekeeper)
+          // 🌟 核心：標準單頁 Session 監聽與前端安全哨兵 (Frontend Gatekeeper)
           supabaseClient.auth.onAuthStateChange(async (event, session) => {
             console.log("Auth state change captured:", event, session);
 
             if (session && session.user) {
               const userEmail = session.user.email;
 
-              // 🛡️ 前端哨兵第二重防禦門禁：主動與 allowed_users 表格進行校驗
+              // 🛡️ 前端安全哨兵：在跳轉前向白名單 allowed_users 資料表進行二次校驗
               try {
                 const { data: allowedData, error: allowedError } = await supabaseClient
                   .from('allowed_users')
@@ -384,20 +384,18 @@
 
                 if (allowedError) throw allowedError;
 
-                // 若白名單中查無此信箱，或該信箱 status 不為 active
+                // 若白名單中查無此信箱，或該信箱 status 不為 active (已被禁用)
                 if (!allowedData || allowedData.status !== 'active') {
-                  showToast(`❌ 安全攔截：您的電子信箱 (${userEmail}) 未在龍岡學校白名單內或已被停用！`);
-                  
+                  showToast(`❌ 安全攔截：您的電子信箱 (${userEmail}) 未在學校管理員白名單內或已被停用！`);
                   // 瞬間強制登出，抹除一切未授權 Session
                   await supabaseClient.auth.signOut();
                   return;
                 }
 
-                // 驗證無誤，允許跳轉至後台管理介面
+                // 驗證成功，允許跳轉至後台管理介面
                 loginView.classList.add('hidden');
                 dashboardView.classList.remove('hidden');
 
-                // 避免重複提示，僅在初次登入時加載
                 if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
                   showToast(`👋 歡迎登入：${userEmail}`);
                   loadPlaylist();
@@ -408,7 +406,7 @@
                 await supabaseClient.auth.signOut();
               }
             } else {
-              // 未登入或登出狀態，維持登入畫面
+              // 未登入或已登出狀態，退回登入畫面
               dashboardView.classList.add('hidden');
               loginView.classList.remove('hidden');
             }
@@ -421,17 +419,22 @@
       }
     }
 
-    // Google OAuth 登入事件監聽
+    // 🌟 Google OAuth 登入：標準頂層安全重新導向 (適用於 GitHub Pages 獨立網頁環境)
     document.getElementById('googleSignInBtn').addEventListener('click', async () => {
-      if (!supabaseClient) return;
+      if (!supabaseClient) {
+        showToast('❌ 系統尚未建立連線，請確認金鑰與網絡配置！');
+        return;
+      }
       try {
-        const redirectUrl = window.location.href.split('?')[0].split('#')[0];
-        console.log("OAuth Redirect Target URL:", redirectUrl);
+        // 動態獲取當前網頁網址作為 Callback 重導向目標 (GitHub Pages 網域)
+        const redirectUrl = window.location.origin + window.location.pathname;
+        console.log("OAuth Standard Redirect Target URL:", redirectUrl);
 
+        // 標準重導向登入，流暢安全，無彈出視窗被阻擋問題
         const { error } = await supabaseClient.auth.signInWithOAuth({
           provider: 'google',
           options: {
-            redirectTo: redirectUrl 
+            redirectTo: redirectUrl
           }
         });
         if (error) throw error;
@@ -756,7 +759,7 @@
           if (uploadError) throw uploadError;
 
           const { data: urlData } = supabaseClient.storage
-            .from('media)
+            .from('media')
             .getPublicUrl(fileName);
 
           finalUrl = urlData.publicUrl;
