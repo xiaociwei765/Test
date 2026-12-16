@@ -349,7 +349,7 @@
       setTimeout(() => {
         toast.classList.remove('show');
         setTimeout(() => toast.remove(), 300);
-      }, 5000);
+      }, 7000);
     }
 
     // 🌟 超強健 URL 錯誤解析器：防止 decodeURIComponent 因特殊字元 % 崩潰
@@ -381,7 +381,7 @@
         if (decodedError.includes("安全保護限制") || decodedError.includes("Database error") || decodedError.includes("allowed_users")) {
           // 透過穩健的正規表達式提取 URL 中的 Email 帳號
           let matchedEmail = "";
-          const emailRegex = /([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9._-]+)/;
+          const emailRegex = /([a-zA-Z0-9.\_-]+@[a-zA-Z0-9.\_-]+\.[a-zA-Z0-9.\_-]+)/;
           const match = decodedError.match(emailRegex);
           if (match) {
             matchedEmail = match[1];
@@ -429,9 +429,12 @@
                   .ilike('email', userEmail.trim())
                   .maybeSingle();
 
-                if (allowedError) throw allowedError;
+                // 🌟 【關鍵安全性診斷重構】：如果資料表讀取失敗（例如 RLS 阻隔、權限不足），直接拋出詳細錯誤，而非誤報為「未在白名單內」
+                if (allowedError) {
+                  throw new Error(`[Database Read Blocked] ${allowedError.message} (代碼: ${allowedError.code})`);
+                }
 
-                // 🌟 【重大安全更新】：若白名單中查無此信箱，或該信箱 status 不為 active (已被禁用)
+                // 🌟 【白名單條件檢查】：若白名單中查無此信箱，或該信箱 status 不為 active (已被禁用)
                 if (!allowedData || allowedData.status !== 'active') {
                   console.warn(`[Security Blocked] Access denied for ${userEmail}. Email not in whitelist or inactive.`);
 
@@ -457,7 +460,9 @@
 
               } catch (err) {
                 console.error("[Sentry Error] Exception during whitelist check:", err);
-                const errAlertMsg = `安全保護限制：您的電子信箱 (${userEmail || '未知'}) 未在龍岡學校管理員白名單內，或該帳號已被系統管理員停用。請聯絡發中系統技術支援。`;
+                
+                // 🌟 【極致診斷優化】：如果是資料表存取異常（而非信箱不在白名單內），顯示具體錯誤，幫助管理員排查 Supabase RLS 設定
+                const errAlertMsg = `❌ 安全驗證系統異常：${err.message || '無法讀取資料庫。'}。請打開控制台(F12)確認允許 allowed_users 表格 RLS 為關閉狀態。`;
                 showToast(errAlertMsg);
                 await supabaseClient.auth.signOut();
               }
@@ -733,8 +738,8 @@
     function convertGoogleDriveUrl(url) {
       if (!url) return '';
       url = url.trim();
-      const reg1 = /\/d\/([a-zA-Z0-9_-]{25,50})\b/;
-      const reg2 = /[?&]id=([a-zA-Z0-9_-]{25,50})\b/;
+      const reg1 = /\/d\/([a-zA-Z0-9\_-]{25,50})\b/;
+      const reg2 = /[?&]id=([a-zA-Z0-9\_-]{25,50})\b/;
       const match = url.match(reg1) || url.match(reg2);
       if (match && match[1]) {
         const fileId = match[1];
