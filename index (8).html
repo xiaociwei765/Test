@@ -89,8 +89,8 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: white; animation: spin 1s ease-in-out infinite; margin-right: 8px; vertical-align: middle; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
-    .toast { background: var(--ink); color: white; padding: 12px 16px; border-radius: 8px; font-size: 14px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); opacity: 0; transform: translateY(10px); transition: all 0.3s ease; }
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; max-width: 350px; }
+    .toast { background: var(--ink); color: white; padding: 12px 16px; border-radius: 8px; font-size: 14px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); opacity: 0; transform: translateY(10px); transition: all 0.3s ease; border-left: 4px solid var(--brand); line-height: 1.4; }
     .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
@@ -223,7 +223,7 @@
           </form>
         </div>
 
-        <!-- 📢 新聞跑麻燈公告管理面板 -->
+        <!-- 📢 新聞跑馬燈公告管理面板 -->
         <div class="card" style="margin-top: 24px;">
           <h2 class="card-title">📢 跑馬燈最新消息管理</h2>
 
@@ -349,7 +349,7 @@
       setTimeout(() => {
         toast.classList.remove('show');
         setTimeout(() => toast.remove(), 300);
-      }, 4000);
+      }, 5000);
     }
 
     // 🌟 超強健 URL 錯誤解析器：防止 decodeURIComponent 因特殊字元 % 崩潰
@@ -393,7 +393,7 @@
           // 立即移除 URL 中的錯誤 hash 參數，確保重新整理時不再重複彈出
           history.replaceState(null, document.title, window.location.pathname + window.location.search);
 
-          alert(safetyAlertMsg);
+          // 🌟 移除 native alert 彈窗，改為在右下角優雅地顯示黑底白字 Toast 提示
           showToast(safetyAlertMsg);
           return; // 終止後續初始化，徹底擋下
         }
@@ -438,8 +438,7 @@
                   // 🚨 彈出由 SQL 精準對齊的客製化安全攔截警告
                   const safetyAlertMsg = `安全保護限制：您的電子信箱 (${userEmail}) 未在龍岡學校管理員白名單內，或該帳號已被系統管理員停用。請聯絡發中系統技術支援。`;
 
-                  // 必須先跳出 alert，然後再異步 signOut，防止瀏覽器阻擋
-                  alert(safetyAlertMsg); 
+                  // 🌟 移除原生彈窗阻截，改以右下角防護 Toast 直接阻絕顯示
                   showToast(safetyAlertMsg);
 
                   // 瞬間強制登出，抹除一切未授權 Session
@@ -459,7 +458,6 @@
               } catch (err) {
                 console.error("[Sentry Error] Exception during whitelist check:", err);
                 const errAlertMsg = `安全保護限制：您的電子信箱 (${userEmail || '未知'}) 未在龍岡學校管理員白名單內，或該帳號已被系統管理員停用。請聯絡發中系統技術支援。`;
-                alert(errAlertMsg);
                 showToast(errAlertMsg);
                 await supabaseClient.auth.signOut();
               }
