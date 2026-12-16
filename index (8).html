@@ -373,19 +373,21 @@
 
             if (session && session.user) {
               const userEmail = session.user.email;
+              console.log("[Sentry Check] Querying database for email:", userEmail);
 
-              // 🛡️ 前端安全哨兵：在跳轉前向白名單 allowed_users 資料表進行二次校驗
+              // 🛡️ 前端安全哨兵：在跳轉前向白名單 allowed_users 資料表進行二次校驗 (.ilike 大小寫無差別)
               try {
                 const { data: allowedData, error: allowedError } = await supabaseClient
                   .from('allowed_users')
                   .select('status')
-                  .eq('email', userEmail)
+                  .ilike('email', userEmail.trim())
                   .maybeSingle();
 
                 if (allowedError) throw allowedError;
 
                 // 若白名單中查無此信箱，或該信箱 status 不為 active (已被禁用)
                 if (!allowedData || allowedData.status !== 'active') {
+                  console.warn(`[Security Blocked] Access denied for ${userEmail}. Email not in whitelist or inactive.`);
                   showToast(`❌ 安全攔截：您的電子信箱 (${userEmail}) 未在學校管理員白名單內或已被停用！`);
                   // 瞬間強制登出，抹除一切未授權 Session
                   await supabaseClient.auth.signOut();
@@ -402,6 +404,7 @@
                 }
 
               } catch (err) {
+                console.error("[Sentry Error] Exception during whitelist check:", err);
                 showToast('❌ 安全檢索出錯：' + err.message);
                 await supabaseClient.auth.signOut();
               }
