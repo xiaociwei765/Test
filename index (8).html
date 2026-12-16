@@ -388,11 +388,12 @@
                 // 🌟 【重大安全更新】：若白名單中查無此信箱，或該信箱 status 不為 active (已被禁用)
                 if (!allowedData || allowedData.status !== 'active') {
                   console.warn(`[Security Blocked] Access denied for ${userEmail}. Email not in whitelist or inactive.`);
-                  
-                  // 🚨 彈出使用者指定的 "XXXXX" 安全攔截警告
-                  showToast("XXXXX");
-                  alert("XXXXX"); 
-                  
+
+                  // 🚨 彈出由 SQL 精準對齊的客製化安全攔截警告（包含 alert 與 Toast）
+                  const safetyAlertMsg = `安全保護限制：您的電子信箱 (${userEmail}) 未在龍岡學校管理員白名單內，或該帳號已被系統管理員停用。請聯絡發中系統技術支援。`;
+                  showToast(safetyAlertMsg);
+                  alert(safetyAlertMsg); 
+
                   // 瞬間強制登出，抹除一切未授權 Session
                   await supabaseClient.auth.signOut();
                   return;
@@ -409,8 +410,9 @@
 
               } catch (err) {
                 console.error("[Sentry Error] Exception during whitelist check:", err);
-                showToast('XXXXX');
-                alert('XXXXX');
+                const errAlertMsg = `安全保護限制：您的電子信箱 (${userEmail || '未知'}) 未在龍岡學校管理員白名單內，或該帳號已被系統管理員停用。請聯絡發中系統技術支援。`;
+                showToast(errAlertMsg);
+                alert(errAlertMsg);
                 await supabaseClient.auth.signOut();
               }
             } else {
