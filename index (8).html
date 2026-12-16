@@ -353,6 +353,37 @@
     }
 
     async function init() {
+      // 🌟 1. 偵測 URL Hash 或 Query 中是否有 Supabase 拋出的 OAuth 錯誤（特別是 Trigger 攔截報錯）
+      const hashParams = new URLSearchParams(window.location.hash.substring(1));
+      const queryParams = new URLSearchParams(window.location.search);
+      const rawErrorDesc = hashParams.get('error_description') || queryParams.get('error_description');
+
+      if (rawErrorDesc) {
+        const decodedError = decodeURIComponent(rawErrorDesc).replace(/\+/g, ' ');
+        console.error("[OAuth Security Sentry] Redirect error captured:", decodedError);
+
+        // 如果錯誤訊息包含我們的防禦性文字或資料庫報錯關鍵字
+        if (decodedError.includes("安全保護限制") || decodedError.includes("Database error saving user") || decodedError.includes("allowed_users")) {
+          // 試圖從錯誤說明中利用正規表達式提取 Email 帳號
+          let matchedEmail = "";
+          const emailRegex = /([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9._-]+)/;
+          const match = decodedError.match(emailRegex);
+          if (match) {
+            matchedEmail = match[1];
+          }
+
+          const displayEmail = matchedEmail || "您的電子信箱";
+          const safetyAlertMsg = `安全保護限制：您的電子信箱 (${displayEmail}) 未在龍岡學校管理員白名單內，或該帳號已被系統管理員停用。請聯絡發中系統技術支援。`;
+          
+          // 移除 URL 中的錯誤 hash 參數避免重新整理時重複彈出
+          history.replaceState(null, document.title, window.location.pathname + window.location.search);
+          
+          alert(safetyAlertMsg);
+          showToast(safetyAlertMsg);
+          return; // 終止後續初始化
+        }
+      }
+
       if (CONFIG.supabaseUrl && CONFIG.supabaseKey) {
         try {
           if (typeof supabase === 'undefined') {
@@ -389,7 +420,7 @@
                 if (!allowedData || allowedData.status !== 'active') {
                   console.warn(`[Security Blocked] Access denied for ${userEmail}. Email not in whitelist or inactive.`);
 
-                  // 🚨 彈出由 SQL 精準對齊的客製化安全攔截警告（包含 alert 與 Toast）
+                  // 🚨 彈出由 SQL 精準對齊的客製化安全攔截警告
                   const safetyAlertMsg = `安全保護限制：您的電子信箱 (${userEmail}) 未在龍岡學校管理員白名單內，或該帳號已被系統管理員停用。請聯絡發中系統技術支援。`;
                   showToast(safetyAlertMsg);
                   alert(safetyAlertMsg); 
