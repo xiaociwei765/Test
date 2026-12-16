@@ -355,9 +355,9 @@
     // 🌟 超強健 URL 錯誤解析器：防止 decodeURIComponent 因特殊字元 % 崩潰
     function getErrorFromUrl() {
       const url = window.location.href;
-      const match = url.match(/[?#&]error_description=([^&]+)/);
+      const match = url.match(/[#&]error_description=([^&]+)/);
       if (!match) return null;
-      
+
       const rawVal = match[1].replace(/\+/g, ' ');
       try {
         return decodeURIComponent(rawVal);
@@ -371,7 +371,7 @@
     }
 
     async function init() {
-      // 🌟 1. 利用超強健解析器偵測 URL 中是否有重導向錯誤（特別是 Trigger 攔截報錯）
+      // 🌟 1. 偵測 URL 中是否有重導向錯誤（特別是 Trigger 攔截報錯）
       const decodedError = getErrorFromUrl();
 
       if (decodedError) {
@@ -437,7 +437,7 @@
 
                   // 🚨 彈出由 SQL 精準對齊的客製化安全攔截警告
                   const safetyAlertMsg = `安全保護限制：您的電子信箱 (${userEmail}) 未在龍岡學校管理員白名單內，或該帳號已被系統管理員停用。請聯絡發中系統技術支援。`;
-                  
+
                   // 必須先跳出 alert，然後再異步 signOut，防止瀏覽器阻擋
                   alert(safetyAlertMsg); 
                   showToast(safetyAlertMsg);
@@ -527,7 +527,7 @@
         if (error) throw error;
       } catch (err) {
         showToast('❌ 登入失敗：' + err.message);
-      } fill {
+      } finally { // 🌟 這裡修正為 finally，徹底解決之前因 "fill" 導致的 JS 解析錯誤！
         submitBtn.textContent = originalText;
         submitBtn.disabled = false;
       }
